@@ -66,34 +66,41 @@ body.login-pf {
 
 /* ---- Brand: circular avatar + name inside the card ----------------------- */
 
+/* Avatar is the background (top-center) so both pseudo-elements are free for
+ * the two brand lines. font-size:0 hides Cockpit's injected #brand text. */
 #brand {
-    display: block;
-    text-align: center;
-    font-size: 0;                 /* neutralize any injected text */
+    display: block !important;
+    text-align: center !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
     margin: 0 0 1.4rem !important;
-    min-height: 0;
+    padding-top: 112px !important;   /* room for the 86px avatar + halo */
+    background-image:
+        url("logo.png"),
+        radial-gradient(circle 50px at 50% 43px,
+            rgba(99,102,241,0) 40px,
+            rgba(99,102,241,0.45) 43px,
+            rgba(255,255,255,0.12) 46px,
+            rgba(99,102,241,0) 51px);
+    background-repeat: no-repeat, no-repeat;
+    background-position: 50% 0, 50% 0;
+    background-size: 86px 86px, auto;
 }
 #brand::before {
-    content: "";
-    display: block;
-    width: 86px;
-    height: 86px;
-    margin: 0 auto 0.85rem;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
-    background-image: url("logo.png");   /* avatar, cropped to a circle */
-    background-size: cover;
-    background-position: center;
-    box-shadow: 0 12px 30px rgba(99,102,241,0.45),
-                0 0 0 3px rgba(255,255,255,0.10),
-                0 0 0 6px rgba(99,102,241,0.25);
-}
-#brand::after {
     content: "myCockpit";
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.2;
     color: var(--ink);
+}
+#brand::after {
+    content: "by mrlechuck";
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--brand-2);
 }
 
 /* Login note ("Log in with your server user account.") */
