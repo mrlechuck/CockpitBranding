@@ -1,105 +1,149 @@
 /*
  * CockpitBranding — "myCockpit by mrlechuck"
- * A modern, responsive restyle of the Cockpit login page.
+ * Modern, responsive restyle of the Cockpit login page.
  *
- * Installed under /usr/share/cockpit/branding/<os>/branding.css, this file is
- * loaded on every Cockpit page (login included). It restyles the login screen:
- * gradient background, glassmorphism card, circular avatar logo, accent color.
+ * Targets Cockpit's real login DOM (PatternFly 6). Loaded on the login page
+ * and the shell via /usr/share/cockpit/branding/<os>/branding.css.
  *
- * Cockpit's login markup varies slightly by version, so a few selectors are
- * duplicated (legacy + PatternFly 5). After installing, fine-tune against the
- * real DOM if anything looks off — the design reference is preview/index.html.
+ * Login layout (relevant bits):
+ *   body.login-pf
+ *     span#badge                 ← default logo slot (a sibling of the card)
+ *     div.container#main          ← THE card: brand + form live here
+ *       h1#brand.hide-before      ← brand/logo slot inside the card
+ *       div#login.login-area
+ *         p#login-note
+ *         #user-group  input#login-user-input.form-control
+ *         #password-group input#login-password-input.form-control + toggle
+ *         a#show-other-login-options   ("Other options")
+ *         button#login-button.pf-m-primary.login-button
+ *     div.details#login-details   ← "Server: <name>"
  */
 
 :root {
     --brand-1: #6366f1;   /* indigo */
     --brand-2: #22d3ee;   /* cyan   */
+    --ink: #e7ecf5;
+    --muted: #9aa6bd;
 
-    /* Cockpit/PatternFly accent → cascades to links, buttons, active nav */
+    /* Best-effort accent tokens (PatternFly 6 / legacy) — harmless if unknown */
+    --pf-t--global--color--brand--default: #6366f1;
+    --pf-t--global--color--brand--hover: #4f46e5;
+    --pf-t--global--text--color--link--default: #22d3ee;
     --pf-v5-global--primary-color--100: #6366f1;
-    --pf-v5-global--primary-color--200: #4f46e5;
-    --pf-v5-global--link--Color: #6366f1;
-    --pf-global--primary-color--100: #6366f1;   /* legacy PF4 */
-    --pf-global--link--Color: #6366f1;
+    --pf-global--primary-color--100: #6366f1;
 }
 
-/* ---- Login: background --------------------------------------------------- */
+/* ---- Full-page gradient background --------------------------------------- */
 
-body.login-pf,
-body.login-pf #login,
-#login-page {
+body.login-pf {
+    min-height: 100vh;
+    color: var(--ink);
     background:
         radial-gradient(1100px 700px at 12% -10%, rgba(99,102,241,0.35), transparent 60%),
         radial-gradient(900px 600px at 110% 20%, rgba(34,211,238,0.25), transparent 55%),
-        linear-gradient(160deg, #0b1020 0%, #0e1428 45%, #0a0f1e 100%) fixed;
-    color: #e7ecf5;
+        linear-gradient(160deg, #0b1020 0%, #0e1428 45%, #0a0f1e 100%) fixed !important;
 }
 
-/* ---- Login: the card ----------------------------------------------------- */
+/* The default badge sits outside the card — hide it, we brand #brand instead */
+#badge { display: none !important; }
 
-/* Cockpit wraps the form in #login-details / .login-pf-page; give it a
- * frosted glass card. Selectors kept broad to cover version differences. */
-#login-details,
-.login-pf-page .login-pf-page-header + *,
-#login .container {
+/* ---- The card (#main) — glassmorphism ------------------------------------ */
+
+.container#main {
+    max-width: 440px;
+    margin: auto;
+    padding: 2.2rem 2rem 1.8rem !important;
     background: rgba(19, 24, 40, 0.55) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 20px;
-    padding: 2rem 1.8rem;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.06) !important;
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    max-width: 420px;
-    margin: 0 auto;
 }
 
-/* ---- Login: circular avatar logo ----------------------------------------- */
+/* The login area itself stays transparent (no nested box) */
+#login.login-area { background: transparent !important; box-shadow: none !important; }
 
-#badge {
+/* ---- Brand: circular avatar + name inside the card ----------------------- */
+
+#brand {
+    display: block;
+    text-align: center;
+    font-size: 0;                 /* neutralize any injected text */
+    margin: 0 0 1.4rem !important;
+    min-height: 0;
+}
+#brand::before {
+    content: "";
+    display: block;
     width: 86px;
     height: 86px;
-    margin: 0 auto 1rem;
+    margin: 0 auto 0.85rem;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
-    background-image: url("logo.png");   /* your avatar, cropped to a circle */
+    background-image: url("logo.png");   /* avatar, cropped to a circle */
     background-size: cover;
     background-position: center;
     box-shadow: 0 12px 30px rgba(99,102,241,0.45),
                 0 0 0 3px rgba(255,255,255,0.10),
                 0 0 0 6px rgba(99,102,241,0.25);
 }
-
-/* Product name under the logo */
-#brand {
-    text-align: center;
+#brand::after {
+    content: "myCockpit";
+    display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #e7ecf5;
+    color: var(--ink);
 }
 
-/* ---- Login: inputs ------------------------------------------------------- */
+/* Login note ("Log in with your server user account.") */
+#login-note, .login-note {
+    color: var(--muted);
+    text-align: center;
+    margin: 0 0 1.3rem;
+}
 
+/* ---- Inputs -------------------------------------------------------------- */
+
+#main .control-label { color: var(--muted); font-weight: 600; }
+
+#login .form-control,
 #login-user-input,
 #login-password-input,
-.login-pf input.pf-c-form-control,
-.login-pf input.pf-v5-c-form-control {
+#server-field,
+#conversation-input {
     border-radius: 12px !important;
     border: 1px solid rgba(255,255,255,0.14) !important;
     background: rgba(255,255,255,0.06) !important;
-    color: #e7ecf5 !important;
+    color: var(--ink) !important;
     padding: 0.7rem 0.9rem !important;
 }
-#login-user-input:focus,
-#login-password-input:focus {
+#login .form-control:focus {
     border-color: var(--brand-1) !important;
     box-shadow: 0 0 0 4px rgba(99,102,241,0.22) !important;
+    outline: none !important;
 }
 
-/* ---- Login: primary button ---------------------------------------------- */
+/* Password show/hide toggle */
+#login-password-toggle {
+    border-radius: 12px !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: var(--ink) !important;
+}
+#login-password-toggle:hover { background: rgba(255,255,255,0.10) !important; }
 
-#login-button,
-.login-pf .pf-c-button.pf-m-primary,
-.login-pf .pf-v5-c-button.pf-m-primary {
+/* ---- "Other options" toggle + Cancel link -------------------------------- */
+
+#show-other-login-options,
+#show-other-login-options:link,
+#show-other-login-options:visited { color: var(--brand-2) !important; }
+#get-out-link { color: var(--muted) !important; }
+
+/* ---- Primary button ------------------------------------------------------ */
+
+#login-button.pf-m-primary,
+button.login-button {
     border: none !important;
     border-radius: 12px !important;
     font-weight: 600 !important;
@@ -107,39 +151,37 @@ body.login-pf #login,
     background: linear-gradient(135deg, var(--brand-1), #4f46e5) !important;
     box-shadow: 0 12px 28px rgba(79,70,229,0.45) !important;
 }
-#login-button:hover { filter: brightness(1.06); }
+#login-button.pf-m-primary:hover { filter: brightness(1.06); }
+
+/* ---- "Server: <name>" details — subtle line under the card --------------- */
+
+.details#login-details {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-align: center;
+    margin-top: 1rem;
+}
+.details#login-details .control-label { color: var(--muted) !important; }
 
 /* ---- Shell chrome (top bar, hostname, navigation) ------------------------ *
- * The shell (the frame around the internal pages) loads branding.css, so we
- * can accent it here. The internal pages themselves are separate iframes that
- * branding does NOT reach — use Cockpit's built-in Dark theme for those.
- * Selectors are duplicated for PatternFly 4 (#topnav) and 5 (.pf-v5-*). */
+ * The shell around the internal pages also loads branding.css. Internal pages
+ * are separate iframes that branding does NOT reach — use Cockpit's Dark theme
+ * for those. Selectors cover PatternFly 4/5/6. */
 
-/* Top masthead: subtle accent underline */
-#topnav,
-.pf-c-masthead,
-.pf-v5-c-masthead {
+.pf-c-masthead, .pf-v5-c-masthead, .pf-v6-c-masthead, #topnav {
     border-bottom: 2px solid var(--brand-1) !important;
 }
-
-/* Brand / hostname in the top-left of the shell */
-#index-brand,
-.pf-c-masthead__brand,
-.pf-v5-c-masthead__brand {
+.pf-c-masthead__brand, .pf-v5-c-masthead__brand, .pf-v6-c-masthead__brand, #index-brand {
     color: var(--brand-2) !important;
     font-weight: 600;
 }
-
-/* Active navigation item — accent bar + tint (PF sets these via variables,
- * these rules make the highlight unmistakable across versions) */
 .pf-c-nav__link.pf-m-current,
 .pf-v5-c-nav__link.pf-m-current,
-.pf-c-nav__item .pf-m-current {
+.pf-v6-c-nav__link.pf-m-current {
     border-left: 3px solid var(--brand-1) !important;
     background: rgba(99, 102, 241, 0.12) !important;
 }
 .pf-c-nav__link:hover,
-.pf-v5-c-nav__link:hover {
-    background: rgba(99, 102, 241, 0.08) !important;
-}
-
+.pf-v5-c-nav__link:hover,
+.pf-v6-c-nav__link:hover { background: rgba(99, 102, 241, 0.08) !important; }
