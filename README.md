@@ -32,9 +32,24 @@ Then hard-refresh Cockpit in the browser (**Ctrl+Shift+R**). Any existing
 sudo ./uninstall.sh
 ```
 
+## What it styles
+
+Cockpit's `branding.css` is loaded by the **login page** and the **shell** (the
+frame around the app: top bar, hostname, navigation) — so this theme covers:
+
+- **Login page** — gradient background, glass card, circular avatar logo
+  (`branding/logo.png`), accent color, rounded inputs and button.
+- **Shell chrome** — accent underline on the top bar, brand/hostname color,
+  active/hover navigation highlight.
+
+**Internal pages** (System, Storage, Logs, plugins…) each run in a separate
+iframe that branding does **not** reach. For a dark/modern look there, use
+Cockpit's built-in **Appearance → Dark** theme (user menu, top-right). That is
+the supported path; overriding those pages via CSS is fragile across updates.
+
 ## Customizing
 
-Edit `branding/branding.css`. The file ships with commented starting points for
-the login background, the login logo (`#badge`), the accent color (PatternFly
-custom properties) and the top-left shell brand. Drop image assets next to the
-CSS and reference them by relative name.
+Edit `branding/branding.css` — the brand colors are the two `--brand-*` variables
+at the top. Replace `branding/logo.png` with your own avatar (square works best;
+it is cropped to a circle). The design reference lives in
+[`preview/index.html`](preview/index.html).
