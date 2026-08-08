@@ -1,0 +1,43 @@
+/*
+ * CockpitBranding — custom styles for Cockpit
+ *
+ * This file is loaded by Cockpit on every page (login included) when installed
+ * under /usr/share/cockpit/branding/<os>/branding.css. Put your overrides here.
+ *
+ * Cockpit is built on PatternFly; most colors come from CSS custom properties
+ * you can override. Login-page hooks (#badge, .login-pf) are stable across
+ * versions. Adjust to taste — everything below is a commented starting point.
+ */
+
+/* ---- Login page ---------------------------------------------------------- */
+
+/* Background of the login screen */
+body.login-pf {
+    /* background: #0a1f33 url("background.jpg") no-repeat center/cover; */
+}
+
+/* Logo shown above the login form (drop a logo.png next to this file) */
+#badge {
+    /* width: 240px;
+    height: 80px;
+    background-image: url("logo.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center; */
+}
+
+/* ---- Accent color -------------------------------------------------------- */
+
+/* Cockpit/PatternFly primary accent. Uncomment and set your brand color. */
+:root {
+    /* --pf-v5-global--primary-color--100: #c9302c; */
+    /* --pf-v5-global--link--Color: #c9302c; */
+}
+
+/* ---- Top navigation ------------------------------------------------------ */
+
+/* Brand shown in the top-left of the shell after login */
+#index-brand,
+.pf-v5-c-brand {
+    /* content: url("logo.png"); */
+}
