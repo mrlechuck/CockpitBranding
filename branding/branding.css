@@ -35,6 +35,14 @@
 
 /* ---- Full-page gradient background --------------------------------------- */
 
+/* Paint <html> too, so the notch / home-indicator safe areas (the white bands
+ * above and below the login page in the installed PWA) are dark instead of the
+ * default white. The shell colours <html> itself, so this is only visible on
+ * the login page. */
+html {
+    background: #0b1020 !important;
+}
+
 body.login-pf {
     min-height: 100vh;
     color: var(--ink);

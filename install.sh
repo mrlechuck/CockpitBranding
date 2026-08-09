@@ -58,6 +58,12 @@ HTML
          /<\/head>/ && !done { printf "%s", blk; done = 1 }
          { print }' "$BLOCK" "$LOGIN.stripped" > "$LOGIN.tmp" && mv "$LOGIN.tmp" "$LOGIN"
     rm -f "$BLOCK" "$LOGIN.stripped"
+
+    # Cache-bust branding.css: the login page references it without a version, so
+    # browsers keep serving the old cached copy after a re-install. Stamp a fresh
+    # ?v=<epoch> on the link each run so new styles actually load.
+    TS="$(date +%s)"
+    awk -v ts="$TS" '{ gsub(/cockpit\/static\/branding\.css(\?v=[0-9]+)?/, "cockpit/static/branding.css?v=" ts); print }' "$LOGIN" > "$LOGIN.tmp" && mv "$LOGIN.tmp" "$LOGIN"
 else
     echo "Note: $LOGIN not found — skipping PWA tags (home-screen icon/status bar)."
 fi
