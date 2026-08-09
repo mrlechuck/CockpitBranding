@@ -1,4 +1,12 @@
-# CockpitBranding
+<p align="center">
+  <img src="branding/icon.svg" width="88" alt="CockpitBranding">
+</p>
+
+<h1 align="center">CockpitBranding</h1>
+
+<p align="center">
+  Custom look &amp; feel for <a href="https://cockpit-project.org/">Cockpit</a> — colors, logo and login page.
+</p>
 
 Custom look and feel for my [Cockpit](https://cockpit-project.org/) — colors,
 logo and login page.
