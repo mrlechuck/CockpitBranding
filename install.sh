@@ -31,6 +31,13 @@ fi
 # clobber the shared pixmap. This replaces the symlink with our real file.
 cp -f --remove-destination "$SRC"/branding/* "$TARGET/"
 
+# One cache-busting token per install, reused below. branding.css references
+# url("logo.png") without a version, so a new avatar would otherwise stay cached;
+# stamp it here (and the branding.css link in login.html further down).
+TS="$(date +%s)"
+awk -v ts="$TS" '{ gsub(/logo\.png(\?v=[0-9]+)?/, "logo.png?v=" ts); print }' \
+    "$TARGET/branding.css" > "$TARGET/branding.css.tmp" && mv "$TARGET/branding.css.tmp" "$TARGET/branding.css"
+
 # --- PWA: make an installed home-screen app use the myCockpit icon and a dark
 # status bar. branding.css (CSS only) can't add <meta>/<link> tags, so we inject
 # them into Cockpit's login page. Idempotent, backed up, restorable by
@@ -64,10 +71,8 @@ HTML
          { print }' "$BLOCK" "$LOGIN.stripped" > "$LOGIN.tmp" && mv "$LOGIN.tmp" "$LOGIN"
     rm -f "$BLOCK" "$LOGIN.stripped"
 
-    # Cache-bust branding.css: the login page references it without a version, so
-    # browsers keep serving the old cached copy after a re-install. Stamp a fresh
-    # ?v=<epoch> on the link each run so new styles actually load.
-    TS="$(date +%s)"
+    # Cache-bust the branding.css link in login.html with the same token, so a
+    # re-install actually reloads the new styles (the page has no version query).
     awk -v ts="$TS" '{ gsub(/cockpit\/static\/branding\.css(\?v=[0-9]+)?/, "cockpit/static/branding.css?v=" ts); print }' "$LOGIN" > "$LOGIN.tmp" && mv "$LOGIN.tmp" "$LOGIN"
 else
     echo "Note: $LOGIN not found — skipping PWA tags (home-screen icon/status bar)."
