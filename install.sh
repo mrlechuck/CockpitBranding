@@ -26,7 +26,10 @@ if [ -f "$TARGET/branding.css" ] && [ ! -f "$TARGET/branding.css.orig" ]; then
     echo "Backed up existing branding.css → branding.css.orig"
 fi
 
-cp -f "$SRC"/branding/* "$TARGET/"
+# --remove-destination: Cockpit ships logo.png/favicon.ico as symlinks into
+# /usr/share/pixmaps; without this, cp would write *through* the symlink and
+# clobber the shared pixmap. This replaces the symlink with our real file.
+cp -f --remove-destination "$SRC"/branding/* "$TARGET/"
 
 # --- PWA: make an installed home-screen app use the myCockpit icon and a dark
 # status bar. branding.css (CSS only) can't add <meta>/<link> tags, so we inject
@@ -45,8 +48,10 @@ if [ -f "$LOGIN" ]; then
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="myCockpit" />
   <meta name="theme-color" content="#0b1020" />
-  <link rel="apple-touch-icon" href="cockpit/static/apple-touch-icon.png" />
-  <link rel="manifest" href="cockpit/static/mycockpit.webmanifest" />
+  <link rel="apple-touch-icon" href="/cockpit/static/apple-touch-icon.png" />
+  <link rel="apple-touch-icon-precomposed" href="/cockpit/static/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/cockpit/static/mycockpit-192.png" />
+  <link rel="manifest" href="/cockpit/static/mycockpit.webmanifest" />
   <!-- mycockpit-pwa-end -->
 HTML
     # Drop any previously injected block (idempotent), then insert a fresh one
