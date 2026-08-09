@@ -25,4 +25,14 @@ if [ -f "$TARGET/branding.css.orig" ]; then
     echo "Restored original branding.css"
 fi
 
+# Remove the PWA tags injected into Cockpit's login page (leave the rest intact)
+LOGIN="/usr/share/cockpit/static/login.html"
+if [ -f "$LOGIN" ] && grep -q 'mycockpit-pwa-begin' "$LOGIN"; then
+    awk '/<!-- mycockpit-pwa-begin -->/ { skip = 1 }
+         skip == 0 { print }
+         /<!-- mycockpit-pwa-end -->/ { skip = 0 }' "$LOGIN" > "$LOGIN.tmp" && mv "$LOGIN.tmp" "$LOGIN"
+    echo "Removed PWA tags from login.html"
+fi
+rm -f "$LOGIN.mycockpit-orig"
+
 echo "Branding removed from $TARGET. Hard-refresh Cockpit (Ctrl+Shift+R)."

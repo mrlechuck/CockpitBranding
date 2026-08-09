@@ -28,6 +28,42 @@ fi
 
 cp -f "$SRC"/branding/* "$TARGET/"
 
+# --- PWA: make an installed home-screen app use the myCockpit icon and a dark
+# status bar. branding.css (CSS only) can't add <meta>/<link> tags, so we inject
+# them into Cockpit's login page. Idempotent, backed up, restorable by
+# uninstall.sh. Only lines before </head> are added — nothing existing changes.
+# (Re-run this after a Cockpit upgrade, which rewrites login.html.)
+LOGIN="/usr/share/cockpit/static/login.html"
+if [ -f "$LOGIN" ]; then
+    echo "Adding PWA tags to $LOGIN (home-screen icon + dark status bar) …"
+    [ -f "$LOGIN.mycockpit-orig" ] || cp "$LOGIN" "$LOGIN.mycockpit-orig"
+    BLOCK="$(mktemp)"
+    cat > "$BLOCK" <<'HTML'
+  <!-- mycockpit-pwa-begin -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="myCockpit" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="apple-touch-icon" href="cockpit/static/apple-touch-icon.png" />
+  <link rel="manifest" href="cockpit/static/mycockpit.webmanifest" />
+  <!-- mycockpit-pwa-end -->
+HTML
+    # Drop any previously injected block (idempotent), then insert a fresh one
+    # right before </head>. awk (not sed) keeps this portable across sed flavors.
+    awk '/<!-- mycockpit-pwa-begin -->/ { skip = 1 }
+         skip == 0 { print }
+         /<!-- mycockpit-pwa-end -->/ { skip = 0 }' "$LOGIN" > "$LOGIN.stripped"
+    awk 'FNR==NR { blk = blk $0 ORS; next }
+         /<\/head>/ && !done { printf "%s", blk; done = 1 }
+         { print }' "$BLOCK" "$LOGIN.stripped" > "$LOGIN.tmp" && mv "$LOGIN.tmp" "$LOGIN"
+    rm -f "$BLOCK" "$LOGIN.stripped"
+else
+    echo "Note: $LOGIN not found — skipping PWA tags (home-screen icon/status bar)."
+fi
+
 echo
 echo "Done. Reload Cockpit in the browser with a hard refresh (Ctrl+Shift+R)."
 echo "Branding directory in use depends on /etc/os-release ID = '$OS_ID'."
+echo "PWA: on the phone, remove and re-add the app to the home screen so the new"
+echo "icon and dark status bar are picked up (iOS caches them at add time)."
