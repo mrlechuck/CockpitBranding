@@ -86,15 +86,18 @@ body.login-pf {
      * top edge of #brand (it was truncated above). padding-top leaves room for
      * the 86px avatar + halo + the 12px top clearance. */
     padding-top: 124px !important;
+    /* The halo centre is fixed by "at 50% Ypx" (background-position does not move
+     * a full-area gradient), so set it low enough that the glow's top isn't
+     * clipped by #brand's top edge, and align the avatar to the same centre. */
     background-image:
         url("logo.png"),
-        radial-gradient(circle 50px at 50% 43px,
+        radial-gradient(circle 50px at 50% 58px,
             rgba(99,102,241,0) 40px,
             rgba(99,102,241,0.45) 43px,
             rgba(255,255,255,0.12) 46px,
             rgba(99,102,241,0) 51px);
     background-repeat: no-repeat, no-repeat;
-    background-position: 50% 12px, 50% 12px;
+    background-position: 50% 15px, 50% 0;
     background-size: 86px 86px, auto;
 }
 #brand::before {
