@@ -59,6 +59,23 @@ if [ -f "$LOGIN" ]; then
   <link rel="apple-touch-icon-precomposed" href="/cockpit/static/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="/cockpit/static/mycockpit-192.png" />
   <link rel="manifest" href="/cockpit/static/mycockpit.webmanifest" />
+  <script>
+    // Turn the "by mrlechuck" credit into a GitHub link: branding.css draws
+    // the static text via #brand::after; .credit-linked hides it and this
+    // real anchor (styled by #mycockpit-credit) takes its place.
+    document.addEventListener("DOMContentLoaded", function () {
+        var b = document.getElementById("brand");
+        if (!b || document.getElementById("mycockpit-credit")) return;
+        b.classList.add("credit-linked");
+        var a = document.createElement("a");
+        a.id = "mycockpit-credit";
+        a.href = "https://github.com/mrlechuck";
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "by mrlechuck";
+        b.appendChild(a);
+    });
+  </script>
   <!-- mycockpit-pwa-end -->
 HTML
     # Drop any previously injected block (idempotent), then insert a fresh one

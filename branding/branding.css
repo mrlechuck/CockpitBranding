@@ -116,6 +116,18 @@ body.login-pf {
     line-height: 1.4;
     color: var(--brand-2);
 }
+/* install.sh injects a script into login.html that replaces the static
+ * ::after text with a real link to github.com/mrlechuck — same look */
+#brand.credit-linked::after { content: none; }
+#mycockpit-credit {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--brand-2);
+    text-decoration: none;
+}
+#mycockpit-credit:hover { text-decoration: underline; }
 
 /* Login note ("Log in with your server user account.") */
 #login-note, .login-note {
